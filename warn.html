@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLANT PAL</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8f9fa; /* Light Grayish White */
+        }
+        :root {
+            --primary-color: #0d6efd; /* Bootstrap Blue */
+            --secondary-color: #6c757d; /* Bootstrap Gray */
+        }
+        .navbar {
+            background-color: var(--primary-color);
+        }
+        .navbar-brand, .nav-link {
+            color: white !important;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        .btn-secondary:hover {
+            background-color: #5c636a;
+            border-color: #565e64;
+        }
+        .card {
+            border-left: 5px solid var(--primary-color);
+            margin-bottom: 1rem;
+        }
+        .card-header {
+            background-color: #ffffff;
+        }
+        .form-label {
+            font-weight: 500;
+        }
+        #auth-container .btn {
+            margin-left: 0.5rem;
+        }
+        .welcome-section {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4rem 2rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">🌳 PLANT PAL</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item" id="user-info" style="display: none;">
+                        <span class="navbar-text me-3"></span>
+                    </li>
+                    <li class="nav-item" id="auth-container">
+                        <button class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#loginModal">เข้าสู่ระบบ</button>
+                        <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#signupModal">สมัครสมาชิก</button>
+                    </li>
+                    <li class="nav-item" id="logout-container" style="display: none;">
+                        <button class="btn btn-danger btn-sm" id="logout-button">ออกจากระบบ</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        
+        <!-- Welcome Section -->
+        <div class="welcome-section mb-4">
+            <h1>ยินดีต้อนรับสู่ PLANT PAL</h1>
+            <p class="lead">แพลตฟอร์มเชื่อมโยงคุณกับโครงการปลูกป่า สั่งปลูกต้นไม้จริงได้จากทุกที่</p>
+        </div>
+
+        <!-- Add Plant Form (Visible only when logged in) -->
+        <div id="add-plant-form-container" class="card mb-4 shadow-sm" style="display: none;">
+            <div class="card-header">
+                <h5 class="mb-0">เพิ่มต้นไม้ในโครงการ</h5>
+            </div>
+            <div class="card-body">
+                <form id="add-plant-form">
+                    <div class="mb-3">
+                        <label for="plant-name" class="form-label">ชื่อต้นไม้ / ชนิดพันธุ์</label>
+                        <input type="text" class="form-control" id="plant-name" placeholder="เช่น ต้นสัก, ยางนา" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="plant-location" class="form-label">สถานที่ปลูก / โครงการ</label>
+                        <input type="text" class="form-control" id="plant-location" placeholder="เช่น โครงการปลูกป่า จ.เชียงใหม่" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">บันทึกข้อมูลต้นไม้</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Login required message -->
+        <div id="login-prompt" class="alert alert-info text-center">
+            กรุณา <a href="#" data-bs-toggle="modal" data-bs-target="#loginModal">เข้าสู่ระบบ</a> เพื่อเพิ่มต้นไม้และดูข้อมูลของคุณ
+        </div>
+
+        <!-- Plant List -->
+        <h3 class="mt-5 mb-3">ต้นไม้ในโครงการทั้งหมด</h3>
+        <div id="plant-list" class="row">
+            <!-- Plant data will be dynamically inserted here -->
+        </div>
+
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Signup Modal -->
+    <div class="modal fade" id="signupModal" tabindex="-1" aria-labelledby="signupModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="signupModalLabel">สมัครสมาชิก</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="signup-form">
+                        <div class="mb-3">
+                            <label for="signup-email" class="form-label">อีเมล</label>
+                            <input type="email" class="form-control" id="signup-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="signup-password" class="form-label">รหัสผ่าน</label>
+                            <input type="password" class="form-control" id="signup-password" required>
+                        </div>
+                        <div class="alert alert-danger" id="signup-error" style="display: none;"></div>
+                        <button type="submit" class="btn btn-primary w-100">สมัครสมาชิก</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="loginModalLabel">เข้าสู่ระบบ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="login-form">
+                        <div class="mb-3">
+                            <label for="login-email" class="form-label">อีเมล</label>
+                            <input type="email" class="form-control" id="login-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="login-password" class="form-label">รหัสผ่าน</label>
+                            <input type="password" class="form-control" id="login-password" required>
+                        </div>
+                        <div class="alert alert-danger" id="login-error" style="display: none;"></div>
+                        <button type="submit" class="btn btn-primary w-100">เข้าสู่ระบบ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Plant Modal -->
+    <div class="modal fade" id="editPlantModal" tabindex="-1" aria-labelledby="editPlantModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editPlantModalLabel">แก้ไขข้อมูลต้นไม้</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-plant-form">
+                        <input type="hidden" id="edit-plant-id">
+                        <div class="mb-3">
+                            <label for="edit-plant-name" class="form-label">ชื่อต้นไม้ / ชนิดพันธุ์</label>
+                            <input type="text" class="form-control" id="edit-plant-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-plant-location" class="form-label">สถานที่ปลูก / โครงการ</label>
+                            <input type="text" class="form-control" id="edit-plant-location" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">บันทึกการเปลี่ยนแปลง</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            onAuthStateChanged, 
+            signOut 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            push, 
+            onValue, 
+            set, 
+            remove 
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZsB6qgjtBwLzG2Neo0_Ea_rOnuu5maZc",
+            authDomain: "green-zone-9ca7b.firebaseapp.com",
+            databaseURL: "https://green-zone-9ca7b-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "green-zone-9ca7b",
+            storageBucket: "green-zone-9ca7b.appspot.com", // Corrected storageBucket URL
+            messagingSenderId: "913881004537",
+            appId: "1:913881004537:web:750b5fd002fc24ea1ca528",
+            measurementId: "G-QJXVVKSBFR"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // DOM Elements
+        const signupForm = document.getElementById('signup-form');
+        const loginForm = document.getElementById('login-form');
+        const logoutButton = document.getElementById('logout-button');
+        const addPlantForm = document.getElementById('add-plant-form');
+        const editPlantForm = document.getElementById('edit-plant-form');
+        const plantList = document.getElementById('plant-list');
+        
+        const authContainer = document.getElementById('auth-container');
+        const logoutContainer = document.getElementById('logout-container');
+        const userInfo = document.getElementById('user-info').querySelector('span');
+        const addPlantFormContainer = document.getElementById('add-plant-form-container');
+        const loginPrompt = document.getElementById('login-prompt');
+
+        const signupError = document.getElementById('signup-error');
+        const loginError = document.getElementById('login-error');
+
+        // Modals
+        const signupModal = new bootstrap.Modal(document.getElementById('signupModal'));
+        const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+        const editPlantModal = new bootstrap.Modal(document.getElementById('editPlantModal'));
+
+        let currentUser = null;
+
+        // --- AUTHENTICATION ---
+
+        // Handle Signup
+        signupForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    signupForm.reset();
+                    signupModal.hide();
+                    alert('สมัครสมาชิกสำเร็จ!');
+                })
+                .catch((error) => {
+                    signupError.textContent = error.message;
+                    signupError.style.display = 'block';
+                });
+        });
+
+        // Handle Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            signInWithEmailAndPassword(auth, email, password)
+                .then((userCredential) => {
+                    loginForm.reset();
+                    loginModal.hide();
+                })
+                .catch((error) => {
+                    loginError.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+                    loginError.style.display = 'block';
+                });
+        });
+
+        // Handle Logout
+        logoutButton.addEventListener('click', () => {
+            signOut(auth);
+        });
+
+        // Auth State Observer
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is signed in
+                currentUser = user;
+                authContainer.style.display = 'none';
+                logoutContainer.style.display = 'block';
+                userInfo.parentElement.style.display = 'block';
+                userInfo.textContent = `สวัสดี, ${user.email}`;
+                addPlantFormContainer.style.display = 'block';
+                loginPrompt.style.display = 'none';
+            } else {
+                // User is signed out
+                currentUser = null;
+                authContainer.style.display = 'flex';
+                logoutContainer.style.display = 'none';
+                userInfo.parentElement.style.display = 'none';
+                userInfo.textContent = '';
+                addPlantFormContainer.style.display = 'none';
+                loginPrompt.style.display = 'block';
+            }
+            // Refresh plant list to show/hide edit/delete buttons
+            fetchPlants(); 
+        });
+
+
+        // --- REALTIME DATABASE (CRUD) ---
+
+        const plantsRef = ref(db, 'plants');
+
+        // CREATE: Add a new plant
+        addPlantForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentUser) {
+                alert('กรุณาเข้าสู่ระบบก่อนเพิ่มข้อมูล');
+                return;
+            }
+
+            const plantName = document.getElementById('plant-name').value;
+            const plantLocation = document.getElementById('plant-location').value;
+
+            push(plantsRef, {
+                name: plantName,
+                location: plantLocation,
+                ownerId: currentUser.uid,
+                ownerEmail: currentUser.email,
+                createdAt: new Date().toISOString()
+            }).then(() => {
+                addPlantForm.reset();
+            }).catch((error) => {
+                console.error("Error adding document: ", error);
+            });
+        });
+
+        // READ: Fetch and display plants
+        const fetchPlants = () => {
+            onValue(plantsRef, (snapshot) => {
+                plantList.innerHTML = '';
+                const data = snapshot.val();
+                if (data) {
+                    Object.keys(data).forEach(key => {
+                        const plant = data[key];
+                        const plantCard = createPlantCard(plant, key);
+                        plantList.appendChild(plantCard);
+                    });
+                } else {
+                    plantList.innerHTML = '<p class="text-muted">ยังไม่มีข้อมูลต้นไม้ในระบบ</p>';
+                }
+            });
+        };
+        
+        // Helper function to create plant card HTML
+        function createPlantCard(plant, key) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 col-lg-4';
+            
+            const card = document.createElement('div');
+            card.className = 'card shadow-sm';
+
+            const cardBody = document.createElement('div');
+            cardBody.className = 'card-body';
+
+            const title = document.createElement('h5');
+            title.className = 'card-title';
+            title.textContent = plant.name;
+
+            const location = document.createElement('p');
+            location.className = 'card-text text-muted';
+            location.textContent = plant.location;
+
+            const owner = document.createElement('p');
+            owner.className = 'card-text';
+            owner.innerHTML = `<small>เพิ่มโดย: ${plant.ownerEmail}</small>`;
+
+            cardBody.appendChild(title);
+            cardBody.appendChild(location);
+            cardBody.appendChild(owner);
+
+            // Add Edit and Delete buttons if the current user is the owner
+            if (currentUser && currentUser.uid === plant.ownerId) {
+                const cardFooter = document.createElement('div');
+                cardFooter.className = 'card-footer bg-transparent border-top-0 text-end';
+
+                const editButton = document.createElement('button');
+                editButton.className = 'btn btn-secondary btn-sm me-2';
+                editButton.textContent = 'แก้ไข';
+                editButton.onclick = () => openEditModal(key, plant.name, plant.location);
+
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'btn btn-danger btn-sm';
+                deleteButton.textContent = 'ลบ';
+                deleteButton.onclick = () => deletePlant(key);
+
+                cardFooter.appendChild(editButton);
+                cardFooter.appendChild(deleteButton);
+                cardBody.appendChild(cardFooter);
+            }
+
+            card.appendChild(cardBody);
+            col.appendChild(card);
+            return col;
+        }
+
+
+        // UPDATE: Open edit modal and handle form submission
+        const openEditModal = (id, name, location) => {
+            document.getElementById('edit-plant-id').value = id;
+            document.getElementById('edit-plant-name').value = name;
+            document.getElementById('edit-plant-location').value = location;
+            editPlantModal.show();
+        };
+
+        editPlantForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-plant-id').value;
+            const name = document.getElementById('edit-plant-name').value;
+            const location = document.getElementById('edit-plant-location').value;
+            
+            const plantToUpdateRef = ref(db, `plants/${id}`);
+            const plantData = {
+                name: name,
+                location: location,
+                // Keep existing owner and creation date data
+                ownerId: currentUser.uid,
+                ownerEmail: currentUser.email
+            };
+
+            set(plantToUpdateRef, plantData)
+                .then(() => {
+                    editPlantModal.hide();
+                })
+                .catch(error => {
+                    console.error("Error updating document: ", error);
+                });
+        });
+
+        // DELETE: Remove a plant
+        const deletePlant = (id) => {
+            if (confirm('คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลนี้?')) {
+                const plantToDeleteRef = ref(db, `plants/${id}`);
+                remove(plantToDeleteRef).catch(error => {
+                    console.error("Error removing document: ", error);
+                });
+            }
+        };
+
+        // Initial fetch of plants
+        fetchPlants();
+
+    </script>
+</body>
+</html>
